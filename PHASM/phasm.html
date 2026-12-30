@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+		<meta charset="utf-8">
+		<link rel="icon" href="/static/assets/liltimmy.png">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<meta property="description" content="PHotonist's Assembly-Similar Machination">
+		<title>Photonist | Development (literally)</title>
+		<style>
+			html{
+				color-scheme:light dark;
+				background:light-dark(#eee,#222)
+			}
+			.center-aligned{
+				text-align:center
+			}
+			body{
+				font:16px/1.6 system-ui,sans-serif;
+				margin:auto;
+			}
+			#Editor{
+				position: absolute;
+				left: 2px;
+				height: calc(100vh - 4.5em);
+				width: calc(10vh + 50%);
+				resize: none;
+				font-size: 16px;
+				max-width: 50%;
+				max-width: 69%;
+				min-width: 16%;
+				max-height: calc(100vh - 4.5em);
+				min-height: 50vh;
+				background-color: light-dark(#ddd,#212a30);
+			}
+			#canvas2d{
+				position: absolute;
+				right: 0px;
+				height: calc(100vh + 16px);
+				width: auto;
+				resize: none;
+				max-width: 50%;
+				max-width: 69%;
+				min-width: 16%;
+				max-height: calc(100vh - 4.5em);
+				min-height: 50vh;
+			}
+			#commandbar{
+				position: relative;
+				left: -2px;
+				width: calc(100% - 2px);
+				height: 3em;
+				background-color: light-dark(#e4e4e8,#292f39);
+				border-style: solid;
+				border-width: 2px;
+				border-color: light-dark(#ccc,#323a4a);
+				display: flex;
+				align-items: center;
+			}
+			.coolbutton{
+				flex: 0 0 6em;
+				font-size: 16px;
+				background-color: light-dark(#e7e7ea,#2b313a);
+				border-style: solid;
+				border-width: 0px;
+				border-color: light-dark(#ccc,#323a4a);
+				height: 100%;
+			}
+			.coolbutton:hover{
+				background-color: light-dark(#eaeaec,#2c373f);
+			}
+			.coolbutton:disabled{
+				background-color: light-dark(#eee,#999);
+				pointer-events: none;
+			}
+			.coolbutton:active{
+				background-color: light-dark(#e4e4e7,#202930);
+				border-width: 0px;
+			}
+			#whichline{
+				position: absolute;
+				color: light-dark(black,white);
+				right: 1.5em;
+			}
+			#tutorialbox{
+				position: fixed;
+				top: 0px;
+				height: 100%;
+				width: 50%;
+				left: 50%;
+				transform: translate(-50%,0);
+				z-index:2;
+				background-color: light-dark(#e0e0e0,#2b2f3a);
+				overflow-y: auto;
+				overflow-x: hidden;
+				border-width: 2px;
+				padding: 2em;
+			}
+			.parme{
+				text-indent: 2em;
+			}
+		</style>
+	</head>
+	<body>
+		{% include '_navbar.html' %} 
+		<div id="commandbar">
+			<button onclick="mainLoop()" class="coolbutton">🔃︎ Start</button>
+			<button onclick="pauseButtonDoSomething('no')" class="coolbutton" id="run" disabled>▶ Run</button>
+			<button onclick="pauseButtonDoSomething('yes')" class="coolbutton" id="pause" disabled><span style="position:relative; top: -1.5px;"><span style="font-size:20px;">⏸</span> Pause</span></button>
+			<button onclick="stepFunctionButton()" class="coolbutton" id="stepinstr" disabled>→ Step</button>
+			<button onclick="SAVEtheworld()" class="coolbutton">💾 Save</button>
+			<button onclick="LOADthescript()" class="coolbutton">📤 Load</button>
+			<button onclick="tipsandtricks()" class="coolbutton">❔ Help</button>
+			<p id="whichline">Executing Line #</p>
+		</div>
+		<div id="tutorialbox" style="display:none;">
+			<button onclick="tipsandtricksgoaway()" class="coolbutton" style="position: fixed; height:2em; top:0px; right:0px;"> X </button>
+			
+			<h1>Help and Documentation</h1>
+			<h2>Section 0: Table of Contents</h2>
+			<ul>
+				<li><a href="#section1tutorial">Section 1</a></li>
+				<li><a href="#section2tutorial">Section 2</a></li>
+				<li><a href="#section3tutorial">Section 3</a></li>
+				<li><a href="#section3point5tutorial">Section 3.5</a></li>
+				<li><a href="#section4tutorial">Section 4</a></li>
+				<li><a href="#section5tutorial">Section 5</a></li>
+			</ul>
+			<h2 id="section1tutorial">Section 1: Introduction to PHotonist's ASseMbly-like language</h2>
+			<p class="parme">So you may have noticed this page. This is an interpreter written in JavaScript for PHASM. The PHASMic interpreter then parses a series of commands that you write because I'm too lazy to code anything higher-level. The good news is, you get a ton of logic practice! :D . . . This is actually meant to be a version of my <a href="https://www.desmos.com/calculator/r1qws8lqz6">Desmos project</a> that's a thousand times slower than even writing in JavaScript. Thus, I switched to this.</p>
+			<p class="parme">Onto the details. Don't depend fully on your trusty 'order of operations', the logic might be a bit botched because I haven't tried it in egregious ways yet. A non-egregious exception to this is that you have to write neg*x instead of -x to create a negative number... this will probably be fixed with a better solution in the future. To comment: ~. And when passing arguments to commands, you 'space' them out, don't use commas or parenthesis. For variables, you SET them and use them directly, in contrast with the Desmos project (Desmos hates English). Loops? Who needs proper loops? GOTO a conditional multiple times (thankfully, you have #MARKER s to guide you). And to denote a string (in valid functions), begin it with ". Also, no functions, you're probably confused enough as-is (this might change in the future though...). But if I catch you placing this and 'Object-Oriented' in the same sentence... <span style="font-style:italic; font-size: 14px;">cough</span><br> Anyways!</p>
+			
+			<h2 id="section2tutorial">Section 2: Documentation of Statements</h2>
+			<ul>
+			  <li>#MARKER [alias] - This lets commands jump to a specific point denoted by the marker. The alias is the name passed into these commands in order to get to the destination.</li>
+			</ul>
+			<h2 id="section3tutorial">Section 3: Documentation of Commands</h2>
+			<ul>
+			  <li>GOTO [marker] - This command lets you jump to some marker at a point in your code.</li>
+			  <li>IF [thing1] [operator] [thing2] [marker] - This command tests a condition, then jumps to the marker given if true.</li>
+			  <li>SET [varname] [value] - Creates/sets a variable varname with the given value.</li>
+			  <li>FLOOR [varname] [value] - Creates/sets a variable varname with the given value, floored.</li>
+			  <li>CEIL [varname] [value] - Creates/sets a variable varname with the given value, brought to the highest nearest integer.</li>
+			  <li>DELETE [varname] - Deletes a variable varname with extreme prejudice. (for less prejudice against variables, [NOT FOUND] )</li>
+			  <li>PRINT [varname] - Writes the value of varname to the console. Strings coming SOON™</li>
+			  <li>SLEEP [value] - Sleeps for the given amount of milliseconds</li>
+			  <li>PIXEL [x] [y] ([color value (rgb)], or [r] [g] [b]) - Creates a given pixel of a certain color on the screen.</li>
+			  <li>PIXELRC [x] [y] [w] [h] [r] [g] [b] - Draws a rectangle of a given color and dimensions on the screen.</li>
+			</ul>
+			<h2 id="section3point5tutorial">Section 3.5: Documentation of Operators (lower PEMDAS means higher priority)</h2>
+			<ul>
+			  <li>PEMDAS: 5, [v1] + [v2] - Adds.</li>
+			  <li>PEMDAS: 5, [v1] - [v2] - Subtracts.</li>
+			  <li>PEMDAS: 4, [v1] * [v2] - Multiplies.</li>
+			  <li>PEMDAS: 4, [v1] / [v2] - Divides.</li>
+			  <li>PEMDAS: 4, [v1] % [v2] - Modulo, takes the remainder when v1/v2.</li>
+			  <li>PEMDAS: 3, [v1] ** [v2] - This is the exponentiation operator. It exponentiates.</li>
+			  <li>PEMDAS: 2, [v1] &lt;&lt; [v2] - Bit shifts a value to the left.</li>
+			  <li>PEMDAS: 2, [v1] &gt;&gt; [v2] - Bit shifts a value to the right.</li>
+			  <li>PEMDAS: 2, [v1] &amp; [v2] - ANDs bit values.</li>
+			  <li>PEMDAS: 2, [v1] | [v2] - ORs bit values.</li>
+			  <li>PEMDAS: 2, [v1] ^ [v2] - XORs bit values.</li>
+			  <li>PEMDAS: 2, [v1] ~ [v2] - So... this takes in two values to the left and right, but it actually only performs the bitwise NOT operation on just the right number. I recommend you set the left number to something like 0 to not confuse anybody.</li>
+			</ul>
+			<h2 id="section4tutorial">Section 4: Editor Tips</h2>
+			<p class="parme">You can hold Shift to change the function of many buttons. When holding Shift and pressing Save, it quickly saves to your browser's storage instead of making you download a file on your computer. Holding Shift while pressing Load makes you load that text from your browser's storage instead of having you choose a file. You can also hold Shift while pressing Enter to create a #MARKER on every new line, which maybe could possibly get a little tiny bit annoying sometimes.</p>
+			<h2 id="section5tutorial">Section 5: Language Tips and Tricks</h2>
+			<p class="parme">
+			Over the course of your PHASM experience, you might think "how do I use strings?+" It's simple.<br>
+			Maybe you might already find yourself learning a little bit about how they work(yeah you preface them with " and you can add them willy-nilly just with a + (Don't worry though you can escape the +)). However, some notable exceptions exist. You might find that SET [varname] stringa+stringb doesn't work! There's a very simple (no guarantees about elegancy in this language) solution to this problem. See if you can find it out yourself. You can highlight this text to learn -> <span style="background-color: white;">SET [varname] "+stringa+stringb</span> . This preserves the check for a string while also keeping the operations you want in the string. Very simple.
+			</p>
+			<p class="parme">
+			You may also wonder how subroutines(functions) could possibly work. There's a simple strategy to that as well. Set a marker at the point you want to return to after calling said subroutine, then set a custom variable value to the return point marker. Then you can make your subroutine GOTO the variable value, whilst storing the result of the subroutine in a separate variable.
+			</p>
+			
+			<br>
+			<br> <!-- buffer in case the screen cuts off -->
+			<br>
+			<br>
+			<br>
+			<br>
+		</div>
+		<textarea id=Editor></textarea>
+		<canvas width="800px" height="800px" id=canvas2d></canvas>
+		<script src="./phasm_editor.js"></script> <!-- CHANGE src LOCATION TO MATCH SERVER SITUATION -->
+		<script src="./phasm_interpreter.js"></script> <!-- CHANGE src LOCATION TO MATCH SERVER SITUATION -->
+	</body>
+</html>
